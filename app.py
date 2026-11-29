@@ -1,201 +1,31 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-import io
-from datetime import datetime
-
-# Configuración de la página
-st.set_page_config(page_title="AuditaCloud Global Autonomous AI", layout="wide", page_icon="🌐")
-
-# --- BASE DE DATOS GLOBAL Y LOCALIZACIÓN SIMULADA ---
-PAISES_CONFIG = {
-    "Estados Unidos": {"moneda": "USD ($)", "idioma": "English / Español", "leyes": ["SOX Act Section 404", "AICPA SAS", "GAAS"]},
-    "España": {"moneda": "EUR (€)", "idioma": "Español", "leyes": ["Ley 22/2015 de Auditoría de Cuentas", "Código de Comercio"]},
-    "México": {"moneda": "MXN ($)", "idioma": "Español", "leyes": ["Código Fiscal de la Federación Art. 52", "NIF (CINIF)"]},
-    "Colombia": {"moneda": "COP ($)", "idioma": "Español", "leyes": ["Ley 43 de 1990", "Decreto Único Reglamentario 2420"]},
-    "Argentina": {"moneda": "ARS ($)", "idioma": "Español", "leyes": ["Ley 20.488", "Resolución Técnica FACPCE N° 37"]},
-    "Chile": {"moneda": "CLP ($)", "idioma": "Español", "leyes": ["Ley N° 18.046 de Sociedades Anónimas", "Normas de la CMF"]}
-}
-
-if 'audits' not in st.session_state:
-    st.session_state.audits = [
-        {"id": "AUD-001", "tipo": "Financiera y de Gestión", "proceso": "Tesorería y Caja", "riesgo": "Alto", "normativa": "SOX / INTOSAI P-10", "moneda": "USD", "monto": 1500000},
-        {"id": "AUD-002", "tipo": "Forense", "proceso": "Nómina y Viáticos", "riesgo": "Crítico", "normativa": "Ley Local / ACFE", "moneda": "USD", "monto": 450000}
-    ]
-
-# --- LOCALIZACIÓN DINÁMICA POR EL USUARIO ---
-st.sidebar.title("🌐 Configuración Global Autónoma")
-pais_sel = st.sidebar.selectbox("🗺️ Seleccionar País de Operación:", list(PAISES_CONFIG.keys()))
-moneda_simbolo = PAISES_CONFIG[pais_sel]["moneda"]
-leyes_vigentes = PAISES_CONFIG[pais_sel]["leyes"]
-
-st.sidebar.markdown("---")
-st.sidebar.subheader("👤 Control de Acceso Localizado")
-rol_usuario = st.sidebar.selectbox("Seleccione su Rol:", ["Auditor Líder (Admin)", "Auditado / Enlace Técnico"])
-
-# Definición de Módulos
-if rol_usuario == "Auditor Líder (Admin)":
-    menu = st.sidebar.radio("Módulos:", ["📊 Dashboard e Indicadores", "🧮 Motor de Fórmulas Automatizadas", "📝 Ejecución y Leyes Locales", "📥 Descarga de Informes"])
-else:
-    menu = st.sidebar.radio("Módulos:", ["📊 Dashboard e Indicadores", "📝 Ejecución y Leyes Locales"])
-
-# ==========================================
-# MÓDULO 1: DASHBOARD GLOBAL
-# ==========================================
-if menu == "📊 Dashboard e Indicadores":
-    st.title("📊 Panel de Control y Analítica de Control Interno")
-    st.markdown(f"Jurisdicción seleccionada: **{pais_sel}** | Moneda de Reporte: **{moneda_simbolo}**")
-    
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Leyes Locales Activas en el Motor", len(leyes_vigentes), help=", ".join(leyes_vigentes))
-    col2.metric("Auditorías en Curso", len(st.session_state.audits))
-    col3.metric("Monto Total Bajo Muestreo", f"{moneda_simbolo} {sum([a['monto'] for a in st.session_state.audits]):,}")
-
-    st.markdown("---")
-    st.subheader("Distribución de Riesgos del Universo de Auditoría")
-    df_audits = pd.DataFrame(st.session_state.audits)
-    fig = px.bar(df_audits, x="tipo", y="monto", color="riesgo", title="Exposición Financiera por Tipo de Auditoría")
-    st.plotly_chart(fig, use_container_width=True)
-
-# ==========================================
-# MÓDULO 2: MOTOR DE FÓRMULAS AUTOMATIZADAS
-# ==========================================
-elif menu == "🧮 Motor de Fórmulas Automatizadas":
-    st.title("🧮 Motor de Fórmulas y Ratios Automatizados")
-    st.markdown("Cálculos científicos paramétricos basados en las metodologías de los órganos rectores internacionales.")
-
-    tipo_auditoria = st.selectbox("Seleccione la Disciplina de Auditoría a Ejecutar:", 
-                                  ["Auditoría Financiera y de Gestión", "Auditoría de Riesgo", "Auditoría de Cumplimiento", "Auditoría Forense / Especial"])
-
-    st.markdown("---")
-
-    if tipo_auditoria == "Auditoría Financiera y de Gestión":
-        st.subheader("📊 Ratios de Gestión e Índices de Liquidez (IFAC / Órganos Rectores)")
-        c1, c2 = st.columns(2)
-        with c1:
-            activo_circ = st.number_input(f"Activo Circulante ({moneda_simbolo}):", min_value=1.0, value=500000.0)
-            pasivo_circ = st.number_input(f"Pasivo Circulante ({moneda_simbolo}):", min_value=1.0, value=250000.0)
-            ratio_liquidez = activo_circ / pasivo_circ
-        with c2:
-            st.metric("Índice de Liquidez Corriente", f"{ratio_liquidez:.2f}")
-            if ratio_liquidez < 1.0:
-                st.error("🚨 Alerta de Gestión: El índice es menor a 1. Riesgo de insolvencia operativa a corto plazo.")
-            elif ratio_liquidez > 2.0:
-                st.warning("⚠️ Alerta de Gestión: Capital de trabajo ocioso. Posible ineficiencia en la asignación de recursos.")
-            else:
-                st.success("✅ Estabilidad Financiera: Ratio dentro del rango óptimo internacional (1.5 - 2.0).")
-
-    elif tipo_auditoria == "Auditoría de Riesgo":
-        st.subheader("🎯 Cálculo Matemático de Riesgo Inherente y Residual (ISO 31000 / COSO)")
-        c1, c2 = st.columns(2)
-        with c1:
-            prob = st.slider("Probabilidad de Ocurrencia (1 a 5):", 1, 5, 3)
-            imp = st.slider("Impacto Financiero u Operativo (1 a 5):", 1, 5, 4)
-            mitigacion = st.slider("Efectividad de Controles de Mitigación (%):", 0, 100, 60)
-            
-            riesgo_inherente = prob * imp
-            riesgo_residual = riesgo_inherente * (1 - (mitigacion / 100))
-        with c2:
-            st.metric("Score Riesgo Inherente", f"{riesgo_inherente} / 25")
-            st.metric("Score Riesgo Residual Anualizado", f"{riesgo_residual:.2f} / 25")
-            if riesgo_residual > 12:
-                st.error("🚨 Riesgo Fuera de Tolerancia: Requiere intervención prioritaria e inclusión inmediata en el Plan Anual.")
-            else:
-                st.success("✅ Riesgo Aceptable: Mitigación dentro del umbral de apetito al riesgo de la organización.")
-
-    elif tipo_auditoria == "Auditoría de Cumplimiento":
-        st.subheader("⚖️ Índice de Severidad de Incumplimiento Normativo (INTOSAI)")
-        c1, c2 = st.columns(2)
-        with c1:
-            controles_totales = st.number_input("Total de Controles Clave Evaluados:", min_value=1, value=50)
-            controles_fallidos = st.number_input("Total de Controles No Cumplidos / Fallidos:", min_value=0, value=8)
-            tasa_incumplimiento = (controles_fallidos / controles_totales) * 100
-        with c2:
-            st.metric("Tasa de Incumplimiento Regulatorio", f"{tasa_incumplimiento:.2f}%")
-            if tasa_incumplimiento > 10.0:
-                st.error(f"🚨 Brecha de Cumplimiento Crítica: Supera el límite permisible para para la normativa.")
-            else:
-                st.success("✅ Cumplimiento Regulatorio Conforme.")
-
-    elif tipo_auditoria == "Auditoría Forense / Especial":
-        st.subheader("🕵️ Algoritmo de Detección de Anomalías Numéricas (Ley de Benford)")
-        datos_ejemplo = st.text_area("Inserte los primeros dígitos de la muestra de transacciones (Separados por coma):", "1,2,1,4,5,1,1,2,3,9,8,1,2,7,1,1,3")
-        try:
-            lista_digitos = [int(x.strip()) for x in datos_ejemplo.split(",") if x.strip().isdigit()]
-            total_digitos = len(lista_digitos)
-            unos = lista_digitos.count(1)
-            porcentaje_unos = (unos / total_digitos) * 100 if total_digitos > 0 else 0
-            st.metric("Frecuencia del Dígito '1' en la Muestra", f"{porcentaje_unos:.1f}%")
-            if abs(porcentaje_unos - 30.1) > 10.0:
-                st.error("🚨 Alerta Forense: La distribución numérica diverge significativamente de la Ley de Benford.")
-            else:
-                st.success("✅ Consistencia Numérica Estándar.")
-        except:
-            st.warning("Use números válidos del 1 al 9 separados por comas.")
-
-# ==========================================
-# MÓDULO 3: EJECUCIÓN Y LEYES VIGENTES
-# ==========================================
-elif menu == "📝 Ejecución y Leyes Locales":
-    st.title("📜 Ejecución Autónoma con Alineación de Marco Legal Nacional")
-    st.info(f"Marco Jurídico Cargado para **{pais_sel}**: {', '.join(leyes_vigentes)}")
-    with st.form("form_ejec"):
-        ley_afectada = st.selectbox("Seleccione el cuerpo legal aplicable al Hallazgo:", leyes_vigentes + ["Norma Internacional Transversal"])
-        detalles_hallazgo = st.text_area("Describa la condición o evidencia encontrada en el trabajo de campo:")
-        if st.form_submit_button("Sellar y Almacenar Papel de Trabajo"):
-            st.success(f"✓ Hallazgo blindado legalmente bajo el marco: {ley_afectada}.")
-
-# ==========================================
-# MÓDULO 4: DOWNLOAD DE REPORTES
-# ==========================================
-elif menu == "📥 Descarga de Informes":
-    st.title("📥 Descarga de Informes de Auditoría Multidivisa")
-    buffer = io.BytesIO()
-    df_export = pd.DataFrame(st.session_state.audits)
-    df_export["País_Jurisdicción"] = pais_sel
-    df_export["Moneda_Local"] = moneda_simbolo
-    with pd.ExcelWriter(buffer, engine='openpyxl') as writer:
-        df_export.to_excel(writer, sheet_name='Reporte_Global_Autónomo', index=False)
-    st.download_button(
-        label=f"📥 Descargar Informes consolidados de {pais_sel} (.xlsx)",
-        data=buffer.getvalue(),
-        file_name=f"Informe_Autonomo_{pais_sel}.xlsx",
-        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    )
-
-import streamlit as st
-import pandas as pd
 import sqlite3
 from datetime import date
 import re
+import io
 
-st.set_page_config(page_title="Sistema Auditoría Baldera - Full", page_icon="🏛️", layout="wide")
+st.set_page_config(page_title="AuditaCloud Global + Baldera Full", page_icon="🌐", layout="wide")
 
+# ===== BASE DE DATOS =====
 DB_PATH = "auditoria.db"
-
 def init_db():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    c.execute("""CREATE TABLE IF NOT EXISTS clientes (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, entidad TEXT, rnc TEXT, fecha TEXT, responsable TEXT)""")
-    c.execute("""CREATE TABLE IF NOT EXISTS hallazgos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, modulo TEXT, descripcion TEXT, riesgo TEXT, fecha TEXT)""")
-    c.execute("""CREATE TABLE IF NOT EXISTS activos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT, descripcion TEXT, ubicacion TEXT, responsable TEXT, costo REAL, fecha_compra TEXT, vida_util INTEGER)""")
-    c.execute("""CREATE TABLE IF NOT EXISTS cuentas_pagar (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, proveedor TEXT, factura TEXT, monto REAL, vencimiento TEXT, estado TEXT)""")
-    c.execute("""CREATE TABLE IF NOT EXISTS bancos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, banco TEXT, cuenta TEXT, saldo_banco REAL, saldo_libro REAL, mes TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS clientes (id INTEGER PRIMARY KEY AUTOINCREMENT, entidad TEXT, rnc TEXT, fecha TEXT, responsable TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS hallazgos (id INTEGER PRIMARY KEY AUTOINCREMENT, modulo TEXT, descripcion TEXT, riesgo TEXT, fecha TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS activos (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT, descripcion TEXT, ubicacion TEXT, responsable TEXT, costo REAL, fecha_compra TEXT, vida_util INTEGER)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS cuentas_pagar (id INTEGER PRIMARY KEY AUTOINCREMENT, proveedor TEXT, factura TEXT, monto REAL, vencimiento TEXT, estado TEXT)""")
+    c.execute("""CREATE TABLE IF NOT EXISTS bancos (id INTEGER PRIMARY KEY AUTOINCREMENT, banco TEXT, cuenta TEXT, saldo_banco REAL, saldo_libro REAL, mes TEXT)""")
     conn.commit()
     conn.close()
-
 init_db()
 
 def guardar_hallazgo(modulo, descripcion, riesgo):
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
-    c.execute("INSERT INTO hallazgos (modulo, descripcion, riesgo, fecha) VALUES (?,?,?,?)",
-              (modulo, descripcion, riesgo, str(date.today())))
+    c.execute("INSERT INTO hallazgos (modulo, descripcion, riesgo, fecha) VALUES (?,?,?,?)", (modulo, descripcion, riesgo, str(date.today())))
     conn.commit()
     conn.close()
 
@@ -214,11 +44,149 @@ def slugify(texto):
     texto = re.sub(r'\s+', '_', texto.strip())
     return texto or "codigo_auditoria"
 
-st.sidebar.title("🏛️ Sistema Auditoría Baldera")
-st.sidebar.caption("Contraloría | Cámara de Cuentas | NOBACI | DIGECOG | DGII | TSS")
-menu = st.sidebar.selectbox("Módulo", ["1. Cliente / Entidad", "2. Plan de Auditoría", "3. Matriz de Riesgo", "4. Papeles de Trabajo", "5. Hallazgos", "6. Informe Final", "7. Prestamistas", "8. Impuestos", "9. Nómina + Auditoría Online", "10. Contratos Ley 340-06", "11. Presupuesto + Auditoría Full", "12. Auditoría IT / Tecnología", "13. Inventario + Activos Fijos", "14. Cuentas por Pagar", "15. Efectivo + Tesorería + Bancos + IA", "16. Estados Financieros + Forense", "17. Programas Integrados + Alertas + RSS + RRHH", "18. Dashboard Full", "19. Free Claude Code - IA Código"], key="menu_principal")
+# ===== CONFIG GLOBAL =====
+PAISES_CONFIG = {
+    "República Dominicana": {"moneda": "RD$ (DOP)", "leyes": ["Ley 87-01 Seguridad Social", "Ley 16-92 Código de Trabajo", "Ley 340-06 Compras", "Ley 423-06 Presupuesto", "NOBACI", "DIGECOG", "DGII", "TSS"]},
+    "Estados Unidos": {"moneda": "USD ($)", "leyes": ["SOX Act Section 404", "AICPA SAS", "GAAS"]},
+    "España": {"moneda": "EUR (€)", "leyes": ["Ley 22/2015 de Auditoría de Cuentas", "Código de Comercio"]},
+    "México": {"moneda": "MXN ($)", "leyes": ["Código Fiscal Art. 52", "NIF (CINIF)"]},
+    "Colombia": {"moneda": "COP ($)", "leyes": ["Ley 43 de 1990", "Decreto 2420"]},
+    "Argentina": {"moneda": "ARS ($)", "leyes": ["Ley 20.488", "RT FACPCE N° 37"]},
+    "Chile": {"moneda": "CLP ($)", "leyes": ["Ley N° 18.046", "Normas CMF"]}
+}
 
-if menu == "1. Cliente / Entidad":
+if 'audits' not in st.session_state:
+    st.session_state.audits = [
+        {"id": "AUD-001", "tipo": "Financiera y de Gestión", "proceso": "Tesorería y Caja", "riesgo": "Alto", "normativa": "SOX / INTOSAI P-10", "moneda": "USD", "monto": 1500000},
+        {"id": "AUD-002", "tipo": "Forense", "proceso": "Nómina y Viáticos", "riesgo": "Crítico", "normativa": "Ley Local / ACFE", "moneda": "USD", "monto": 450000}
+    ]
+
+# ===== SIDEBAR =====
+st.sidebar.title("🌐 AuditaCloud Global + Baldera")
+st.sidebar.caption("Contraloría | Cámara de Cuentas | NOBACI | DIGECOG | DGII | TSS")
+pais_sel = st.sidebar.selectbox("🗺️ País de Operación:", list(PAISES_CONFIG.keys()), key="pais_sel")
+moneda_simbolo = PAISES_CONFIG[pais_sel]["moneda"]
+leyes_vigentes = PAISES_CONFIG[pais_sel]["leyes"]
+st.sidebar.markdown("---")
+rol_usuario = st.sidebar.selectbox("👤 Rol:", ["Auditor Líder (Admin)", "Auditado / Enlace Técnico"], key="rol_usuario")
+
+if rol_usuario == "Auditor Líder (Admin)":
+    menu = st.sidebar.selectbox("Módulo:", [
+        "📊 Dashboard e Indicadores", "🧮 Motor de Fórmulas Automatizadas", "📝 Ejecución y Leyes Locales", "📥 Descarga de Informes",
+        "1. Cliente / Entidad", "2. Plan de Auditoría", "3. Matriz de Riesgo", "4. Papeles de Trabajo", "5. Hallazgos", "6. Informe Final",
+        "7. Prestamistas", "8. Impuestos", "9. Nómina + Auditoría Online", "10. Contratos Ley 340-06", "11. Presupuesto + Auditoría Full",
+        "12. Auditoría IT / Tecnología", "13. Inventario + Activos Fijos", "14. Cuentas por Pagar", "15. Efectivo + Tesorería + Bancos + IA",
+        "16. Estados Financieros + Forense", "17. Programas Integrados + Alertas + RSS + RRHH", "18. Dashboard Full", "19. Free Claude Code - IA Código"
+    ], key="menu_principal")
+else:
+    menu = st.sidebar.selectbox("Módulo:", ["📊 Dashboard e Indicadores", "📝 Ejecución y Leyes Locales"], key="menu_principal_auditado")
+
+# ===== MÓDULO GLOBAL 1: DASHBOARD =====
+if menu == "📊 Dashboard e Indicadores":
+    st.title("📊 Panel de Control y Analítica de Control Interno")
+    st.markdown(f"Jurisdicción: **{pais_sel}** | Moneda: **{moneda_simbolo}**")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Leyes Locales Activas", len(leyes_vigentes), help=", ".join(leyes_vigentes))
+    col2.metric("Auditorías en Curso", len(st.session_state.audits))
+    col3.metric("Monto Total Bajo Muestreo", f"{moneda_simbolo} {sum([a['monto'] for a in st.session_state.audits]):,}")
+    st.markdown("---")
+    st.subheader("Distribución de Riesgos")
+    df_audits = pd.DataFrame(st.session_state.audits)
+    if not df_audits.empty:
+        fig = px.bar(df_audits, x="tipo", y="monto", color="riesgo", title="Exposición Financiera por Tipo de Auditoría")
+        st.plotly_chart(fig, use_container_width=True)
+    else:
+        st.info("Sin auditorías registradas")
+
+# ===== MÓDULO GLOBAL 2: MOTOR DE FÓRMULAS =====
+elif menu == "🧮 Motor de Fórmulas Automatizadas":
+    st.title("🧮 Motor de Fórmulas y Ratios Automatizados")
+    tipo_auditoria = st.selectbox("Disciplina:", ["Auditoría Financiera y de Gestión", "Auditoría de Riesgo", "Auditoría de Cumplimiento", "Auditoría Forense / Especial"], key="g_tipo")
+    st.markdown("---")
+    if tipo_auditoria == "Auditoría Financiera y de Gestión":
+        st.subheader("📊 Ratios de Gestión e Índices de Liquidez (IFAC)")
+        c1, c2 = st.columns(2)
+        with c1:
+            activo_circ = st.number_input(f"Activo Circulante ({moneda_simbolo}):", min_value=1.0, value=500000.0, key="g_act_circ")
+            pasivo_circ = st.number_input(f"Pasivo Circulante ({moneda_simbolo}):", min_value=1.0, value=250000.0, key="g_pas_circ")
+            ratio_liquidez = activo_circ / pasivo_circ
+        with c2:
+            st.metric("Índice de Liquidez Corriente", f"{ratio_liquidez:.2f}")
+            if ratio_liquidez < 1.0:
+                st.error("🚨 Alerta: Índice < 1. Riesgo de insolvencia.")
+            elif ratio_liquidez > 2.0:
+                st.warning("⚠️ Alerta: Capital ocioso.")
+            else:
+                st.success("✅ Estabilidad Financiera: 1.5 - 2.0")
+    elif tipo_auditoria == "Auditoría de Riesgo":
+        st.subheader("🎯 Riesgo Inherente y Residual (ISO 31000 / COSO)")
+        c1, c2 = st.columns(2)
+        with c1:
+            prob = st.slider("Probabilidad (1 a 5):", 1, 5, 3, key="g_prob")
+            imp = st.slider("Impacto (1 a 5):", 1, 5, 4, key="g_imp")
+            mitigacion = st.slider("Efectividad de Controles (%):", 0, 100, 60, key="g_mit")
+            riesgo_inherente = prob * imp
+            riesgo_residual = riesgo_inherente * (1 - (mitigacion / 100))
+        with c2:
+            st.metric("Score Riesgo Inherente", f"{riesgo_inherente} / 25")
+            st.metric("Score Riesgo Residual", f"{riesgo_residual:.2f} / 25")
+            if riesgo_residual > 12:
+                st.error("🚨 Riesgo Fuera de Tolerancia")
+            else:
+                st.success("✅ Riesgo Aceptable")
+    elif tipo_auditoria == "Auditoría de Cumplimiento":
+        st.subheader("⚖️ Índice de Severidad de Incumplimiento (INTOSAI)")
+        c1, c2 = st.columns(2)
+        with c1:
+            controles_totales = st.number_input("Total Controles Evaluados:", min_value=1, value=50, key="g_ct")
+            controles_fallidos = st.number_input("Controles Fallidos:", min_value=0, value=8, key="g_cf")
+            tasa_incumplimiento = (controles_fallidos / controles_totales) * 100
+        with c2:
+            st.metric("Tasa de Incumplimiento", f"{tasa_incumplimiento:.2f}%")
+            if tasa_incumplimiento > 10.0:
+                st.error("🚨 Brecha Crítica")
+            else:
+                st.success("✅ Cumplimiento Conforme")
+    elif tipo_auditoria == "Auditoría Forense / Especial":
+        st.subheader("🕵️ Ley de Benford")
+        datos_ejemplo = st.text_area("Primeros dígitos (separados por coma):", "1,2,1,4,5,1,1,2,3,9,8,1,2,7,1,1,3", key="g_benford")
+        try:
+            lista_digitos = [int(x.strip()) for x in datos_ejemplo.split(",") if x.strip().isdigit()]
+            total_digitos = len(lista_digitos)
+            unos = lista_digitos.count(1)
+            porcentaje_unos = (unos / total_digitos) * 100 if total_digitos > 0 else 0
+            st.metric("Frecuencia del Dígito '1'", f"{porcentaje_unos:.1f}%")
+            if abs(porcentaje_unos - 30.1) > 10.0:
+                st.error("🚨 Alerta Forense: Diverge de Benford")
+            else:
+                st.success("✅ Consistencia Numérica")
+        except Exception:
+            st.warning("Use números válidos del 1 al 9 separados por comas.")
+
+# ===== MÓDULO GLOBAL 3: EJECUCIÓN =====
+elif menu == "📝 Ejecución y Leyes Locales":
+    st.title("📜 Ejecución Autónoma con Marco Legal Nacional")
+    st.info(f"Marco Jurídico para **{pais_sel}**: {', '.join(leyes_vigentes)}")
+    with st.form("form_ejec"):
+        ley_afectada = st.selectbox("Cuerpo legal aplicable:", leyes_vigentes + ["Norma Internacional Transversal"], key="g_ley")
+        detalles_hallazgo = st.text_area("Condición o evidencia encontrada:", key="g_det")
+        if st.form_submit_button("Sellar y Almacenar Papel de Trabajo"):
+            guardar_hallazgo("Ejecución Global", detalles_hallazgo, "Medio")
+            st.success(f"✓ Hallazgo blindado bajo: {ley_afectada}.")
+
+# ===== MÓDULO GLOBAL 4: DESCARGA =====
+elif menu == "📥 Descarga de Informes":
+    st.title("📥 Descarga de Informes Multidivisa")
+    buffer = io.BytesIO()
+    df_export = pd.DataFrame(st.session_state.audits)
+    df_export["País_Jurisdicción"] = pais_sel
+    df_export["Moneda_Local"] = moneda_simbolo
+    with pd.ExcelWriter(buffer, engine='openpyxl') as writer:
+        df_export.to_excel(writer, sheet_name='Reporte_Global_Autónomo', index=False)
+    st.download_button(label=f"📥 Descargar Informes de {pais_sel} (.xlsx)", data=buffer.getvalue(), file_name=f"Informe_Autonomo_{pais_sel}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="g_download")
+
+# ===== MÓDULOS BALDERA 1-19 =====
+elif menu == "1. Cliente / Entidad":
     st.header("🏢 Cliente / Entidad")
     entidad = st.text_input("Entidad", key="m1_entidad")
     rnc = st.text_input("RNC", key="m1_rnc")
@@ -226,8 +194,7 @@ if menu == "1. Cliente / Entidad":
     if st.button("Guardar Cliente", key="m1_btn"):
         conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
-        c.execute("INSERT INTO clientes (entidad, rnc, fecha, responsable) VALUES (?,?,?,?)",
-                  (entidad, rnc, str(date.today()), responsable))
+        c.execute("INSERT INTO clientes (entidad, rnc, fecha, responsable) VALUES (?,?,?,?)", (entidad, rnc, str(date.today()), responsable))
         conn.commit()
         conn.close()
         st.success(f"Cliente {entidad} guardado")
@@ -344,8 +311,7 @@ elif menu == "13. Inventario + Activos Fijos":
     if st.button("Guardar Activo", key="m13_btn"):
         conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
-        c.execute("INSERT INTO activos (codigo, descripcion, ubicacion, responsable, costo, fecha_compra, vida_util) VALUES (?,?,?,?,?,?,?)",
-                  (codigo, descripcion, ubicacion, responsable, costo, str(date.today()), vida))
+        c.execute("INSERT INTO activos (codigo, descripcion, ubicacion, responsable, costo, fecha_compra, vida_util) VALUES (?,?,?,?,?,?,?)", (codigo, descripcion, ubicacion, responsable, costo, str(date.today()), vida))
         conn.commit()
         conn.close()
         st.success(f"Activo {codigo} guardado")
@@ -362,8 +328,7 @@ elif menu == "14. Cuentas por Pagar":
         conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         estado = "VENCIDA" if venc < date.today() else "Por vencer"
-        c.execute("INSERT INTO cuentas_pagar (proveedor, factura, monto, vencimiento, estado) VALUES (?,?,?,?,?)",
-                  (proveedor, factura, monto, str(venc), estado))
+        c.execute("INSERT INTO cuentas_pagar (proveedor, factura, monto, vencimiento, estado) VALUES (?,?,?,?,?)", (proveedor, factura, monto, str(venc), estado))
         conn.commit()
         conn.close()
         st.success(f"Cuenta {factura} guardada: {estado}")
@@ -392,8 +357,7 @@ elif menu == "15. Efectivo + Tesorería + Bancos + IA":
         if st.button("Guardar Banco", key="m15_btn"):
             conn = sqlite3.connect(DB_PATH)
             c = conn.cursor()
-            c.execute("INSERT INTO bancos (banco, cuenta, saldo_banco, saldo_libro, mes) VALUES (?,?,?,?,?)",
-                      (banco, cuenta, saldo_banco, saldo_libro, str(date.today())))
+            c.execute("INSERT INTO bancos (banco, cuenta, saldo_banco, saldo_libro, mes) VALUES (?,?,?,?,?)", (banco, cuenta, saldo_banco, saldo_libro, str(date.today())))
             conn.commit()
             conn.close()
             st.success("Banco guardado")
